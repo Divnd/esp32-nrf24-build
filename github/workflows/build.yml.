@@ -1,25 +1,27 @@
-#hello
 name: Build ESP32 Firmware
 on:
-workflow_dispatch:
+  workflow_dispatch:
 jobs:
-build:
-runs-on: ubuntu-latest
-steps:
-- uses: actions/checkout@v4
-- uses: arduino/setup-arduino-builder@v1
-- name: Install ESP32 core and RF24
-run: |
-arduino-cli config init
-arduino-cli core update-index
-arduino-cli core install esp32:esp32
-arduino-cli lib install RF24
-- name: Compile sketch
-run: |
-mkdir -p sketch
-cp main.ino sketch/sketch.ino
-arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build sketch
-- uses: actions/upload-artifact@v4
-with:
-name: esp32-firmware
-path: build/*.bin
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install arduino-cli
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | sh
+          echo "$HOME/bin" >> $GITHUB_PATH
+      - name: Install ESP32 core and RF24
+        run: |
+          arduino-cli config init
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli lib install RF24
+      - name: Compile sketch
+        run: |
+          mkdir -p sketch
+          cp main.ino sketch/sketch.ino
+          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build sketch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esp32-firmware
+          path: build/*.bin
